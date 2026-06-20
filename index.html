@@ -1,0 +1,265 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Instant Temporary Chat</title>  <!-- Tailwind CSS -->  <script src="https://cdn.tailwindcss.com"></script></head>
+<body class="bg-zinc-950 text-white min-h-screen flex flex-col items-center px-5 py-8">  <!-- MAIN CONTAINER -->  <div class="w-full max-w-md space-y-6"><!-- HEADER -->
+<div class="text-center space-y-2">
+  <h1 class="text-4xl font-bold tracking-tight">
+    Instant Chat
+  </h1>
+
+  <p class="text-zinc-400 text-sm">
+    Temporary anonymous chatting system
+  </p>
+</div>
+
+
+<!-- GENERATE CODE CARD -->
+<div class="bg-zinc-900 rounded-3xl p-6 border border-zinc-800 shadow-xl space-y-5">
+
+  <div>
+    <h2 class="text-xl font-semibold">
+      Your Temporary Code
+    </h2>
+
+    <p class="text-zinc-400 text-sm mt-1">
+      Generate a temporary identity.
+    </p>
+  </div>
+
+
+  <!-- GENERATED CODE DISPLAY -->
+  <div
+    id="generatedCode"
+    class="bg-zinc-950 border border-zinc-800 rounded-2xl py-5 text-center text-3xl font-bold tracking-[0.3em]"
+  >
+    ----
+  </div>
+
+
+  <!-- GENERATE BUTTON -->
+  <button
+    id="generateBtn"
+    class="w-full bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] transition-all duration-200 text-black font-bold py-4 rounded-2xl"
+  >
+    Generate Code
+  </button>
+
+  <!-- JS SPACE -->
+  <script>
+  
+    async function generateCode() {
+    const response = await fetch("http://127.0.0.1:5000/generate");
+    
+    const text= await response.text();
+    document.getElementById("generatedCode").innerText=text.replace("Generated Code:", "").trim();
+    }
+    
+    document.getElementById(
+    "generateBtn").addEventListener("click", generateCode);
+  </script>
+
+</div>
+
+
+<!-- SEARCH USER CARD -->
+<div class="bg-zinc-900 rounded-3xl p-6 border border-zinc-800 shadow-xl space-y-5">
+
+  <div>
+    <h2 class="text-xl font-semibold">
+      Find Someone
+    </h2>
+
+    <p class="text-zinc-400 text-sm mt-1">
+      Enter someone's temporary code.
+    </p>
+  </div>
+
+
+  <!-- SEARCH INPUT -->
+  <input
+    id="searchInput"
+    type="text"
+    placeholder="Enter code"
+    class="w-full bg-zinc-950 border border-zinc-800 rounded-2xl px-4 py-4 outline-none focus:border-emerald-500 transition-all"
+  />
+
+
+  <!-- SEARCH BUTTON -->
+  <button
+    id="searchBtn"
+    class="w-full bg-white hover:bg-zinc-300 active:scale-[0.98] transition-all duration-200 text-black font-bold py-4 rounded-2xl"
+  >
+    Search User
+  </button>
+
+
+  <!-- SEARCH RESULT -->
+  <div
+    id="searchResult"
+    class="text-center text-zinc-300 text-sm"
+  >
+    Waiting for search...
+  </div>
+
+
+  <!-- JS SPACE -->
+  <script>
+    async function searchCode() {
+  const code = document.getElementById("searchInput").value;
+  const response = await fetch("http://127.0.0.1:5000/search/" + code);
+  const text = await response.text();
+  
+  document.getElementById("searchResult").innerText = text;
+  
+  if (text.includes("Found")) {
+    currentCode = code;
+    loadMessages(); // Call this immediately when found
+  }
+}
+
+document.getElementById("searchBtn").addEventListener("click", searchCode);
+
+    
+  </script>
+
+</div>
+
+
+<!-- CHAT PREVIEW -->
+<div class="bg-zinc-900 rounded-3xl p-6 border border-zinc-800 shadow-xl space-y-5">
+
+  <div class="flex items-center justify-between">
+    <div>
+      <h2 class="text-xl font-semibold">
+        Chat Room
+      </h2>
+
+      <p class="text-zinc-400 text-sm mt-1">
+        Temporary conversation
+      </p>
+    </div>
+
+
+    <!-- ONLINE DOT -->
+    <div class="flex items-center gap-2">
+      <div class="w-3 h-3 rounded-full bg-emerald-400"></div>
+      <span class="text-sm text-zinc-400">Online</span>
+    </div>
+  </div>
+
+
+  <!-- CHAT BOX -->
+  <div
+    id="chatBox"
+    class="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 h-64 overflow-y-auto flex flex-col gap-3"
+  >
+
+    <!-- SAMPLE MESSAGE -->
+    <div class="self-start bg-zinc-800 px-4 py-3 rounded-2xl max-w-[80%]">
+      Hello there 👋
+    </div>
+
+    <div class="self-end bg-emerald-500 text-black px-4 py-3 rounded-2xl max-w-[80%]">
+      Hi!
+    </div>
+
+  </div>
+
+
+  <!-- MESSAGE INPUT AREA -->
+  <div class="flex gap-3">
+
+    <input
+      id="messageInput"
+      type="text"
+      placeholder="Type message..."
+      class="flex-1 bg-zinc-950 border border-zinc-800 rounded-2xl px-4 py-4 outline-none focus:border-emerald-500 transition-all"
+    />
+
+
+    <button
+      id="sendBtn"
+      class="bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] transition-all duration-200 text-black font-bold px-6 rounded-2xl"
+    >
+      Send
+    </button>
+
+  </div>
+
+
+  <!-- JS SPACE -->
+  <script>
+
+let currentCode = "";
+
+async function sendMessage() {
+
+    const message =
+        document.getElementById(
+            "messageInput"
+        ).value;
+
+    if (currentCode === "") {
+
+        alert("Search a user first");
+
+        return;
+    }
+
+    await fetch(
+        "http://127.0.0.1:5000/send/" +
+        currentCode +
+        "/" +
+        message
+    );
+
+    loadMessages();
+
+    document.getElementById(
+        "messageInput"
+    ).value = "";
+}
+
+
+async function loadMessages() {
+
+if (!currentCode) return;
+const response = await fetch(
+
+"http://127.0.0.1:5000/messages/"+currentCode);
+
+const messages = await response.json();
+
+const chatBox= document.getElementById("chatBox")
+
+chatBox.innerHTML="";
+
+messages.forEach(msg=> {
+const div = document.createElement("div");
+
+div.className= 'self-start bg-zinc-800 px-4 py-3 rounded-2xl max-w-[80%]';
+
+
+div.innerText= msg;
+chatBox.appendChild(div);
+});
+
+chatBox.scrollTop=
+chatBox.scrollHeight;
+}
+
+
+    
+document.getElementById("sendBtn").addEventListener("click",sendMessage);
+
+
+setInterval(loadMessages, 1000);
+
+  </script>
+
+</div>
+
+  </div></body>
+</html>
